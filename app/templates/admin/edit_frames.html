@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}編輯幀數 — {{ move.name }}{% endblock %}
+{% block content %}
+<h2 class="text-warning mb-4">編輯幀數：{{ move.name_zh or move.name }}</h2>
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card bg-dark border-secondary p-4">
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="row g-2">
+          <div class="col-md-4 mb-2">{{ form.startup_frames.label(class='form-label small') }}{{ form.startup_frames(class='form-control form-control-sm bg-dark text-light border-secondary') }}</div>
+          <div class="col-md-4 mb-2">{{ form.active_frames.label(class='form-label small') }}{{ form.active_frames(class='form-control form-control-sm bg-dark text-light border-secondary') }}</div>
+          <div class="col-md-4 mb-2">{{ form.recovery_frames.label(class='form-label small') }}{{ form.recovery_frames(class='form-control form-control-sm bg-dark text-light border-secondary') }}</div>
+          <div class="col-md-4 mb-2">{{ form.hit_advantage.label(class='form-label small') }}{{ form.hit_advantage(class='form-control form-control-sm bg-dark text-light border-secondary') }}</div>
+          <div class="col-md-4 mb-2">{{ form.block_advantage.label(class='form-label small') }}{{ form.block_advantage(class='form-control form-control-sm bg-dark text-light border-secondary') }}</div>
+          <div class="col-md-4 mb-2">{{ form.damage.label(class='form-label small') }}{{ form.damage(class='form-control form-control-sm bg-dark text-light border-secondary') }}</div>
+          <div class="col-md-4 mb-2">{{ form.stun.label(class='form-label small') }}{{ form.stun(class='form-control form-control-sm bg-dark text-light border-secondary') }}</div>
+          <div class="col-md-8 mb-2">{{ form.cancel_options.label(class='form-label small') }}{{ form.cancel_options(class='form-control form-control-sm bg-dark text-light border-secondary', placeholder='如: special,super') }}</div>
+          <div class="col-12 mb-3">{{ form.notes.label(class='form-label small') }}{{ form.notes(class='form-control form-control-sm bg-dark text-light border-secondary', rows=2) }}</div>
+        </div>
+        {{ form.submit(class='btn btn-warning') }}
+        <a href="{{ url_for('admin.moves') }}" class="btn btn-outline-secondary ms-2">取消</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

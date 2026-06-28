@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}常見問題 FAQ{% endblock %}
+{% block content %}
+<h2 class="text-warning mb-4"><i class="bi bi-question-circle-fill"></i> 常見問題</h2>
+
+{% if grouped %}
+  {% for category, faqs in grouped.items() %}
+  <h5 class="border-bottom border-warning pb-1 mt-4 mb-3">{{ category }}</h5>
+  <div class="accordion accordion-flush" id="faq-{{ loop.index }}">
+    {% for faq in faqs %}
+    <div class="accordion-item bg-dark border-secondary mb-2">
+      <h2 class="accordion-header">
+        <button class="accordion-button collapsed bg-dark text-light border-secondary" type="button"
+                data-bs-toggle="collapse" data-bs-target="#faq-item-{{ faq.id }}">
+          {{ faq.question }}
+        </button>
+      </h2>
+      <div id="faq-item-{{ faq.id }}" class="accordion-collapse collapse">
+        <div class="accordion-body text-muted">{{ faq.answer }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+{% else %}
+<div class="text-center text-muted py-5">目前沒有 FAQ 內容。</div>
+{% endif %}
+
+<div class="mt-5 text-center">
+  <p class="text-muted">找不到答案？</p>
+  {% if current_user.is_authenticated %}
+  <a href="{{ url_for('support.new_ticket') }}" class="btn btn-warning">
+    <i class="bi bi-ticket-perforated"></i> 提交客服票務
+  </a>
+  {% else %}
+  <a href="{{ url_for('auth.login') }}" class="btn btn-outline-warning">登入後提交票務</a>
+  {% endif %}
+</div>
+{% endblock %}

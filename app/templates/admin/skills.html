@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}招式管理 — 管理後台{% endblock %}
+{% block content %}
+<h1 class="h3 text-warning mb-4"><i class="bi bi-lightning-charge"></i> 招式管理</h1>
+
+<div class="card bg-black border-secondary text-light mb-4">
+  <div class="card-body">
+    <h2 class="h5 mb-3">新增招式</h2>
+    <form method="post" class="row g-2 align-items-end">
+      {{ form.hidden_tag() }}
+      <div class="col-md-3">{{ form.cid.label(class="form-label") }}{{ form.cid(class="form-select") }}</div>
+      <div class="col-md-3">{{ form.name.label(class="form-label") }}{{ form.name(class="form-control") }}</div>
+      <div class="col-md-2">{{ form.atk.label(class="form-label") }}{{ form.atk(class="form-control") }}</div>
+      <div class="col-md-2">{{ form.type.label(class="form-label") }}{{ form.type(class="form-select") }}</div>
+      <div class="col-md-2">{{ form.submit(class="btn btn-warning w-100") }}</div>
+    </form>
+    {% for field in form %}{% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}{% endfor %}
+  </div>
+</div>
+
+<table class="table table-dark table-striped table-bordered align-middle">
+  <thead><tr><th>sid</th><th>角色</th><th>招式名稱</th><th>攻擊力</th><th>類型</th><th>操作</th></tr></thead>
+  <tbody>
+    {% for skill, char in skills %}
+    <tr>
+      <td>{{ skill.sid }}</td>
+      <td>{{ char.cid }} - {{ char.name }}</td>
+      <td>{{ skill.name }}</td>
+      <td>{{ skill.atk }}</td>
+      <td>{{ skill.type }}</td>
+      <td>
+        <form method="post" action="{{ url_for('admin.delete_skill', sid=skill.sid, cid=skill.cid) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline-danger btn-sm">刪除</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-light btn-sm">返回後台</a>
+{% endblock %}

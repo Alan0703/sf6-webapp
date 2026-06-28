@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}客服 — SF6 資料庫{% endblock %}
+{% block content %}
+<h1 class="h3 text-warning mb-4"><i class="bi bi-question-circle"></i> 客服表單</h1>
+
+<div class="row">
+  <div class="col-md-6 mb-4">
+    <div class="card bg-black border-secondary text-light">
+      <div class="card-body">
+        <h2 class="h5 mb-3">送出新表單</h2>
+        <form method="post">
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.text.label(class="form-label") }}
+            {{ form.text(class="form-control", rows="5") }}
+            {% for e in form.text.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+          </div>
+          {{ form.submit(class="btn btn-warning") }}
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <h2 class="h5 mb-3">我送出的表單</h2>
+    {% for f in my_forms %}
+    <div class="card bg-black border-secondary text-light mb-2">
+      <div class="card-body py-2">
+        <small class="text-muted">{{ f.fid }}</small>
+        <p class="mb-0">{{ f.text }}</p>
+      </div>
+    </div>
+    {% else %}
+    <p class="text-muted">尚無紀錄。</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

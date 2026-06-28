@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}我的角色 — SF6 資料庫{% endblock %}
+{% block content %}
+<h1 class="h3 text-warning mb-4"><i class="bi bi-star-fill"></i> 我的角色</h1>
+
+<table class="table table-dark table-striped table-bordered align-middle">
+  <thead>
+    <tr><th>角色</th><th style="width:38%">分數</th><th>操作</th></tr>
+  </thead>
+  <tbody>
+    {% for uc, char in rows %}
+    <tr>
+      <td><a href="{{ url_for('characters.detail', cid=char.cid) }}"
+             class="text-warning text-decoration-none">{{ char.name }}</a></td>
+      <td>
+        <form method="post" action="{{ url_for('mychars.update_score', cid=char.cid) }}"
+              class="d-flex gap-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="number" name="score" value="{{ uc.score }}"
+                 class="form-control form-control-sm" style="max-width:140px">
+          <button class="btn btn-outline-warning btn-sm">更新</button>
+        </form>
+      </td>
+      <td>
+        <form method="post" action="{{ url_for('mychars.remove', cid=char.cid) }}"
+              onsubmit="return confirm('確定要移除 {{ char.name }} 嗎？')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="3" class="text-muted">你還沒有收藏任何角色。
+      <a href="{{ url_for('characters.index') }}" class="text-warning">去看看角色名單</a></td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

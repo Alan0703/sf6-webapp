@@ -1,0 +1,61 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-black border-bottom border-secondary">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-warning" href="{{ url_for('index') }}">
+            <i class="bi bi-controller"></i> SF6 資料庫
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('characters.index') }}">
+                        <i class="bi bi-people-fill"></i> 角色名單
+                    </a>
+                </li>
+                {% if current_user.is_authenticated %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('mychars.index') }}">
+                        <i class="bi bi-star-fill text-warning"></i> 我的角色
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('analytics.dashboard') }}">
+                        <i class="bi bi-bar-chart-fill"></i> 數據分析
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('support.index') }}">
+                        <i class="bi bi-question-circle"></i> 客服
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+            <ul class="navbar-nav">
+                {% if current_user.is_authenticated %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle"></i> {{ current_user.name }}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{{ url_for('mychars.index') }}">我的角色</a></li>
+                        {% if current_user.is_admin() %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-warning" href="{{ url_for('admin.dashboard') }}">管理後台</a></li>
+                        {% endif %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">登出</a></li>
+                    </ul>
+                </li>
+                {% else %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('auth.login') }}">登入</a>
+                </li>
+                <li class="nav-item">
+                    <a class="btn btn-warning btn-sm ms-2" href="{{ url_for('auth.register') }}">免費註冊</a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>

@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}幀數篩選{% endblock %}
+{% block content %}
+<h2 class="text-warning mb-3"><i class="bi bi-funnel-fill"></i> 幀數進階篩選</h2>
+
+<form method="GET" class="card bg-dark border-secondary p-3 mb-4">
+  <div class="row g-2">
+    <div class="col-md-3">
+      <label class="form-label small text-muted">角色</label>
+      <select name="character_id" class="form-select form-select-sm bg-dark text-light border-secondary">
+        <option value="">全部角色</option>
+        {% for c in characters %}
+        <option value="{{ c.id }}" {% if args.get('character_id')|int == c.id %}selected{% endif %}>{{ c.name_zh or c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small text-muted">招式類型</label>
+      <select name="move_type" class="form-select form-select-sm bg-dark text-light border-secondary">
+        <option value="">全部</option>
+        <option value="normal" {% if args.get('move_type') == 'normal' %}selected{% endif %}>普通技</option>
+        <option value="command_normal" {% if args.get('move_type') == 'command_normal' %}selected{% endif %}>指令普通技</option>
+        <option value="special" {% if args.get('move_type') == 'special' %}selected{% endif %}>必殺技</option>
+        <option value="super_art" {% if args.get('move_type') == 'super_art' %}selected{% endif %}>超必殺技</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small text-muted">起手幀 (最小)</label>
+      <input type="number" name="startup_min" class="form-control form-control-sm bg-dark text-light border-secondary" value="{{ args.get('startup_min', '') }}">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small text-muted">起手幀 (最大)</label>
+      <input type="number" name="startup_max" class="form-control form-control-sm bg-dark text-light border-secondary" value="{{ args.get('startup_max', '') }}">
+    </div>
+    <div class="col-md-1">
+      <label class="form-label small text-muted">格擋 ≥</label>
+      <input type="number" name="block_adv_min" class="form-control form-control-sm bg-dark text-light border-secondary" value="{{ args.get('block_adv_min', '') }}">
+    </div>
+    <div class="col-md-1">
+      <label class="form-label small text-muted">格擋 ≤</label>
+      <input type="number" name="block_adv_max" class="form-control form-control-sm bg-dark text-light border-secondary" value="{{ args.get('block_adv_max', '') }}">
+    </div>
+    <div class="col-md-1">
+      <label class="form-label small text-muted">傷害 ≥</label>
+      <input type="number" name="damage_min" class="form-control form-control-sm bg-dark text-light border-secondary" value="{{ args.get('damage_min', '') }}">
+    </div>
+  </div>
+  <div class="mt-2">
+    <button class="btn btn-warning btn-sm">篩選</button>
+    <a href="{{ url_for('search.frames') }}" class="btn btn-outline-secondary btn-sm ms-1">清除</a>
+  </div>
+</form>
+
+<p class="text-muted small">共找到 {{ results.total }} 筆結果</p>
+
+<div class="table-responsive">
+  <table class="table table-dark table-hover table-sm frame-table">
+    <thead>
+      <tr><th>角色</th><th>招式</th><th>指令</th><th>類型</th><th>起手</th><th>有效</th><th>收招</th><th>命中</th><th>格擋</th><th>傷害</th><th>擊暈</th></tr>
+    </thead>
+    <tbody>
+      {% for fd, move, char in results.items %}
+      <tr>
+        <td><a href="{{ url_for('characters.detail', id=char.id) }}" class="text-warning text-decoration-none">{{ char.name_zh or char.name }}</a></td>
+        <td>{{ move.name_zh or move.name }}</td>
+        <td><code>{{ move.input_notation or '—' }}</code></td>
+        <td><span class="badge bg-secondary">{{ move.move_type }}</span></td>
+        <td>{{ fd.startup_frames or '—' }}</td>
+        <td>{{ fd.active_frames or '—' }}</td>
+        <td>{{ fd.recovery_frames or '—' }}</td>
+        <td class="{% if fd.hit_advantage is not none %}{% if fd.hit_advantage > 0 %}frame-positive{% elif fd.hit_advantage < 0 %}frame-negative{% else %}frame-neutral{% endif %}{% endif %}">
+          {{ ('+' ~ fd.hit_advantage) if fd.hit_advantage is not none and fd.hit_advantage > 0 else (fd.hit_advantage if fd.hit_advantage is not none else '—') }}
+        </td>
+        <td class="{% if fd.block_advantage is not none %}{% if fd.block_advantage > 0 %}frame-positive{% elif fd.block_advantage < 0 %}frame-negative{% else %}frame-neutral{% endif %}{% endif %}">
+          {{ ('+' ~ fd.block_advantage) if fd.block_advantage is not none and fd.block_advantage > 0 else (fd.block_advantage if fd.block_advantage is not none else '—') }}
+        </td>
+        <td>{{ fd.damage or '—' }}</td>
+        <td>{{ fd.stun or '—' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="11" class="text-center text-muted">無符合條件的結果</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if results.pages > 1 %}
+<nav><ul class="pagination pagination-sm justify-content-center">
+  {% for p in results.iter_pages() %}
+    {% if p %}
+    <li class="page-item {% if p == results.page %}active{% endif %}">
+      <a class="page-link bg-dark border-secondary text-light" href="?{{ args|replace('page='+args.get('page','1'), '') }}&page={{ p }}">{{ p }}</a>
+    </li>
+    {% else %}
+    <li class="page-item disabled"><span class="page-link bg-dark border-secondary">…</span></li>
+    {% endif %}
+  {% endfor %}
+</ul></nav>
+{% endif %}
+{% endblock %}

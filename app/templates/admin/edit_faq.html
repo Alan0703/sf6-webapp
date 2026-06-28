@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}編輯 FAQ #{{ faq.id }}{% endblock %}
+{% block content %}
+<h2 class="text-warning mb-4">編輯 FAQ #{{ faq.id }}</h2>
+<div class="row justify-content-center"><div class="col-md-7">
+  <div class="card bg-dark border-secondary p-4">
+    <form method="POST">
+      {{ form.hidden_tag() }}
+      <div class="mb-3">{{ form.question.label(class='form-label') }}{{ form.question(class='form-control bg-dark text-light border-secondary') }}</div>
+      <div class="mb-3">{{ form.answer.label(class='form-label') }}{{ form.answer(class='form-control bg-dark text-light border-secondary', rows=5) }}</div>
+      <div class="row">
+        <div class="col mb-3">{{ form.category.label(class='form-label') }}{{ form.category(class='form-control bg-dark text-light border-secondary') }}</div>
+        <div class="col mb-3">{{ form.order_rank.label(class='form-label') }}{{ form.order_rank(class='form-control bg-dark text-light border-secondary') }}</div>
+      </div>
+      <div class="mb-4 form-check">{{ form.is_published(class='form-check-input') }}{{ form.is_published.label(class='form-check-label') }}</div>
+      {{ form.submit(class='btn btn-warning') }}
+      <a href="{{ url_for('admin.faqs') }}" class="btn btn-outline-secondary ms-2">取消</a>
+    </form>
+  </div>
+</div></div>
+{% endblock %}

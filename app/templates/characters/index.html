@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}角色名單 — SF6 資料庫{% endblock %}
+{% block content %}
+<h1 class="h3 text-warning mb-4"><i class="bi bi-people-fill"></i> 角色名單</h1>
+<div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3">
+  {% for c in characters %}
+  <div class="col">
+    <a href="{{ url_for('characters.detail', cid=c.cid) }}"
+       class="card bg-black border-secondary text-light text-decoration-none h-100">
+      <div class="card-body text-center">
+        {% if c.icon %}
+        <img src="{{ url_for('static', filename=c.icon) }}" alt="{{ c.name }}"
+             class="img-fluid mb-2" style="max-height:80px"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+        <i class="bi bi-person-bounding-box display-6 text-warning" style="display:none"></i>
+        {% else %}
+        <i class="bi bi-person-bounding-box display-6 text-warning"></i>
+        {% endif %}
+        <h2 class="h6 mt-2 mb-0">{{ c.name }}</h2>
+      </div>
+    </a>
+  </div>
+  {% else %}
+  <p class="text-muted">尚無角色資料。</p>
+  {% endfor %}
+</div>
+{% endblock %}

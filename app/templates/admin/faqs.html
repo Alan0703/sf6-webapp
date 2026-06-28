@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}FAQ 管理 — 後台{% endblock %}
+{% block content %}
+<h2 class="text-warning mb-4">FAQ 管理</h2>
+<div class="row">
+  <div class="col-md-7">
+    <table class="table table-dark table-hover table-sm">
+      <thead><tr><th>ID</th><th>問題</th><th>類別</th><th>排序</th><th>狀態</th><th>操作</th></tr></thead>
+      <tbody>
+        {% for faq in faqs %}
+        <tr>
+          <td class="text-muted">{{ faq.id }}</td>
+          <td><small>{{ faq.question[:60] }}{% if faq.question|length > 60 %}…{% endif %}</small></td>
+          <td><small class="text-muted">{{ faq.category or '—' }}</small></td>
+          <td>{{ faq.order_rank }}</td>
+          <td><span class="badge {% if faq.is_published %}bg-success{% else %}bg-secondary{% endif %}">{{ '發布' if faq.is_published else '草稿' }}</span></td>
+          <td><a href="{{ url_for('admin.edit_faq', id=faq.id) }}" class="btn btn-outline-warning btn-sm">編輯</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="col-md-5">
+    <div class="card bg-dark border-secondary p-3">
+      <h6 class="text-warning mb-3">新增 FAQ</h6>
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="mb-2">{{ form.question(class='form-control form-control-sm bg-dark text-light border-secondary', placeholder='問題') }}</div>
+        <div class="mb-2">{{ form.answer(class='form-control form-control-sm bg-dark text-light border-secondary', rows=3, placeholder='答案') }}</div>
+        <div class="mb-2">{{ form.category(class='form-control form-control-sm bg-dark text-light border-secondary', placeholder='類別') }}</div>
+        <div class="mb-2">{{ form.order_rank(class='form-control form-control-sm bg-dark text-light border-secondary', placeholder='排序 (0)') }}</div>
+        <div class="mb-3 form-check">{{ form.is_published(class='form-check-input') }}{{ form.is_published.label(class='form-check-label text-muted') }}</div>
+        {{ form.submit(class='btn btn-warning btn-sm w-100') }}
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

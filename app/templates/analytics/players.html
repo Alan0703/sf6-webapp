@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}玩家數據分析{% endblock %}
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+{% endblock %}
+{% block content %}
+<h2 class="text-warning mb-4"><i class="bi bi-people-fill"></i> 玩家數據分析</h2>
+<div class="row g-4 mb-4">
+  <div class="col-md-5">
+    <div class="card bg-dark border-secondary p-3">
+      <h6 class="text-warning mb-3">段位分布</h6>
+      <canvas id="tierChart" height="250"></canvas>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="card bg-dark border-secondary p-3">
+      <h6 class="text-warning mb-3">LP 前 50 名玩家</h6>
+      <div class="table-responsive" style="max-height:350px;overflow-y:auto;">
+        <table class="table table-dark table-sm mb-0">
+          <thead><tr><th>#</th><th>玩家</th><th>角色</th><th>LP</th><th>段位</th></tr></thead>
+          <tbody>
+            {% for p in top_players %}
+            <tr>
+              <td class="text-muted">{{ loop.index }}</td>
+              <td>{{ p.player_name }}</td>
+              <td>{{ p.character.name_zh or p.character.name }}</td>
+              <td class="text-warning fw-bold">{{ '{:,}'.format(p.lp) }}</td>
+              <td><span class="badge badge-tier-{{ p.tier }}">{{ p.tier }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const tiers = {{ chart_tiers | safe }};
+const tierColors = {Bronze:'#cd7f32',Silver:'#c0c0c0',Gold:'#ffd700',Platinum:'#e5e4e2',Diamond:'#b9f2ff',Master:'#9c27b0',Grandmaster:'#ff5722'};
+new Chart(document.getElementById('tierChart').getContext('2d'), {
+  type: 'doughnut',
+  data: {
+    labels: Object.keys(tiers),
+    datasets: [{ data: Object.values(tiers), backgroundColor: Object.keys(tiers).map(t => tierColors[t]||'#888') }]
+  },
+  options: { responsive: true, plugins: { legend: { labels: { color: '#ccc' }, position: 'bottom' } } }
+});
+</script>
+{% endblock %}

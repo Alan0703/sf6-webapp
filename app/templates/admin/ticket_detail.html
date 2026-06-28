@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}票務 #{{ ticket.id }} — 後台{% endblock %}
+{% block content %}
+{% set status_labels = {'open': '開放', 'in_progress': '處理中', 'resolved': '已解決', 'closed': '已關閉'} %}
+<h2 class="text-warning mb-3">票務 #{{ ticket.id }}：{{ ticket.subject }}</h2>
+
+<div class="card bg-dark border-secondary mb-3">
+  <div class="card-body">
+    <p>{{ ticket.body }}</p>
+    <small class="text-muted">使用者：{{ ticket.user.username }} · {{ ticket.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+  </div>
+</div>
+
+{% for reply in replies %}
+<div class="d-flex mb-2 {% if reply.is_admin_reply %}flex-row-reverse{% endif %}">
+  <div class="card bg-dark {% if reply.is_admin_reply %}border-warning{% else %}border-secondary{% endif %}" style="max-width:80%">
+    <div class="card-body py-2 px-3">
+      <div class="small fw-bold {% if reply.is_admin_reply %}text-warning{% endif %}">{{ '管理員' if reply.is_admin_reply else reply.author.username }}</div>
+      <p class="mb-1">{{ reply.body }}</p>
+      <small class="text-muted">{{ reply.created_at.strftime('%H:%M') }}</small>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+<div class="row g-3 mt-3">
+  <div class="col-md-8">
+    <div class="card bg-dark border-secondary p-3">
+      <form method="POST">
+        {{ form_reply.hidden_tag() }}
+        <input type="hidden" name="action" value="reply">
+        {{ form_reply.body(class='form-control bg-dark text-light border-secondary mb-2', rows=3, placeholder='回覆內容...') }}
+        {{ form_reply.submit(class='btn btn-warning btn-sm') }}
+      </form>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card bg-dark border-secondary p-3">
+      <h6 class="text-muted mb-2">更改狀態</h6>
+      {% if allowed_transitions %}
+      <form method="POST">
+        {{ form_reply.hidden_tag() }}
+        <input type="hidden" name="action" value="status">
+        {% for transition in allowed_transitions %}
+        <button type="submit" name="new_status" value="{{ transition }}" class="btn btn-outline-warning btn-sm mb-1 w-100">
+          → {{ status_labels.get(transition, transition) }}
+        </button>
+        {% endfor %}
+      </form>
+      {% else %}
+      <small class="text-muted">無可用的狀態轉換</small>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

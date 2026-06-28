@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}SF6 資料庫 — 首頁{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+    <h1 class="display-4 fw-bold text-warning mb-3">
+        <i class="bi bi-controller"></i> 街頭霸王 6 資料庫
+    </h1>
+    <p class="lead text-muted mb-4">瀏覽角色、技能，收藏你的角色並記錄分數</p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+        <a href="{{ url_for('characters.index') }}" class="btn btn-warning btn-lg">
+            <i class="bi bi-people-fill"></i> 瀏覽角色名單
+        </a>
+        {% if not current_user.is_authenticated %}
+        <a href="{{ url_for('auth.register') }}" class="btn btn-outline-light btn-lg">
+            <i class="bi bi-person-plus"></i> 立即註冊
+        </a>
+        {% else %}
+        <a href="{{ url_for('mychars.index') }}" class="btn btn-outline-light btn-lg">
+            <i class="bi bi-star-fill"></i> 我的角色
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<h2 class="h4 text-light mb-3"><i class="bi bi-people-fill"></i> 角色一覽</h2>
+<div class="row row-cols-2 row-cols-md-4 row-cols-lg-5 g-3">
+    {% for c in characters %}
+    <div class="col">
+        <a href="{{ url_for('characters.detail', cid=c.cid) }}"
+           class="card bg-black border-secondary text-light text-decoration-none h-100">
+            <div class="card-body text-center">
+                {% if c.icon %}
+                <img src="{{ url_for('static', filename=c.icon) }}" alt="{{ c.name }}"
+                     class="img-fluid mb-2" style="max-height:80px"
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+                <i class="bi bi-person-bounding-box display-6 text-warning" style="display:none"></i>
+                {% else %}
+                <i class="bi bi-person-bounding-box display-6 text-warning"></i>
+                {% endif %}
+                <h3 class="h6 mt-2 mb-0">{{ c.name }}</h3>
+            </div>
+        </a>
+    </div>
+    {% else %}
+    <p class="text-muted">尚無角色資料。</p>
+    {% endfor %}
+</div>
+{% endblock %}

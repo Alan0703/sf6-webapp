@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}招式管理 — 後台{% endblock %}
+{% block content %}
+<h2 class="text-warning mb-4">招式管理</h2>
+<div class="row">
+  <div class="col-md-8">
+    <div class="table-responsive">
+      <table class="table table-dark table-hover table-sm">
+        <thead><tr><th>ID</th><th>角色</th><th>招式名稱</th><th>指令</th><th>類型</th><th>操作</th></tr></thead>
+        <tbody>
+          {% for move in moves %}
+          <tr>
+            <td class="text-muted">{{ move.id }}</td>
+            <td>{{ move.character.name_zh or move.character.name }}</td>
+            <td>{{ move.name_zh or move.name }}</td>
+            <td><code>{{ move.input_notation or '—' }}</code></td>
+            <td><span class="badge bg-secondary">{{ move.move_type }}</span></td>
+            <td><a href="{{ url_for('admin.edit_frames', id=move.id) }}" class="btn btn-outline-info btn-sm">幀數</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card bg-dark border-secondary p-3">
+      <h6 class="text-warning mb-3">新增招式</h6>
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="mb-2">{{ form.character_id(class='form-select form-select-sm bg-dark text-light border-secondary') }}</div>
+        <div class="mb-2">{{ form.name(class='form-control form-control-sm bg-dark text-light border-secondary', placeholder='英文名稱') }}</div>
+        <div class="mb-2">{{ form.name_zh(class='form-control form-control-sm bg-dark text-light border-secondary', placeholder='中文名稱') }}</div>
+        <div class="mb-2">{{ form.input_notation(class='form-control form-control-sm bg-dark text-light border-secondary', placeholder='指令 (如 236P)') }}</div>
+        <div class="mb-2">{{ form.move_type(class='form-select form-select-sm bg-dark text-light border-secondary') }}</div>
+        <div class="mb-3">{{ form.super_level(class='form-select form-select-sm bg-dark text-light border-secondary') }}</div>
+        {{ form.submit(class='btn btn-warning btn-sm w-100') }}
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}使用者管理 — 後台{% endblock %}
+{% block content %}
+<h2 class="text-warning mb-4">使用者管理</h2>
+<div class="table-responsive">
+  <table class="table table-dark table-hover">
+    <thead><tr><th>ID</th><th>使用者名稱</th><th>電子郵件</th><th>角色</th><th>狀態</th><th>加入日期</th><th>操作</th></tr></thead>
+    <tbody>
+      {% for user in users %}
+      <tr>
+        <td class="text-muted">{{ user.id }}</td>
+        <td class="fw-bold">{{ user.username }}</td>
+        <td><small class="text-muted">{{ user.email }}</small></td>
+        <td><span class="badge {% if user.role == 'admin' %}bg-danger{% else %}bg-secondary{% endif %}">{{ user.role }}</span></td>
+        <td><span class="badge {% if user.is_active %}bg-success{% else %}bg-dark border border-secondary text-muted{% endif %}">{{ '啟用' if user.is_active else '停用' }}</span></td>
+        <td><small class="text-muted">{{ user.created_at.strftime('%Y-%m-%d') }}</small></td>
+        <td>
+          {% if user.id != current_user.id %}
+          <form method="POST" action="{{ url_for('admin.toggle_user', id=user.id) }}" class="d-inline">
+            {{ csrf_token() | safe }}
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-outline-{% if user.is_active %}danger{% else %}success{% endif %} btn-sm">
+              {{ '停用' if user.is_active else '啟用' }}
+            </button>
+          </form>
+          <form method="POST" action="{{ url_for('admin.change_role', id=user.id) }}" class="d-inline ms-1">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <select name="role" class="form-select form-select-sm bg-dark text-light border-secondary d-inline-block w-auto" onchange="this.form.submit()">
+              <option value="user" {% if user.role == 'user' %}selected{% endif %}>user</option>
+              <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>admin</option>
+            </select>
+          </form>
+          {% else %}
+          <small class="text-muted">（自己）</small>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

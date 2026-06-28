@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}{{ char.name_zh or char.name }} — 幀數資料{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('characters.index') }}" class="text-warning">角色名單</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('characters.detail', id=char.id) }}" class="text-warning">{{ char.name_zh or char.name }}</a></li>
+    <li class="breadcrumb-item active">幀數資料</li>
+  </ol>
+</nav>
+
+<h2 class="text-warning mb-3">{{ char.name_zh or char.name }} — 幀數資料</h2>
+
+<!-- 招式類型分頁篩選 -->
+<ul class="nav nav-tabs mb-3" id="moveTypeTabs">
+  <li class="nav-item">
+    <a class="nav-link active text-warning" href="#" data-type="all">全部</a>
+  </li>
+  {% for mt in move_types %}
+  <li class="nav-item">
+    <a class="nav-link text-light" href="#" data-type="{{ mt }}">{{ type_labels.get(mt, mt) }}</a>
+  </li>
+  {% endfor %}
+</ul>
+
+<div class="table-responsive">
+  <table class="table table-dark table-hover table-sm frame-table">
+    <thead>
+      <tr>
+        <th>招式名稱</th><th>指令</th><th>類型</th>
+        <th>起手幀</th><th>有效幀</th><th>收招幀</th>
+        <th>命中優劣</th><th>格擋優劣</th>
+        <th>傷害</th><th>擊暈</th><th>取消選項</th>
+      </tr>
+    </thead>
+    <tbody id="frameTableBody">
+      {% for move in all_moves %}
+      <tr class="move-row" data-type="{{ move.move_type }}">
+        <td>
+          {{ move.name_zh or move.name }}
+          {% if move.super_level %}<span class="badge bg-danger ms-1">SA{{ move.super_level }}</span>{% endif %}
+        </td>
+        <td><code>{{ move.input_notation or '—' }}</code></td>
+        <td><span class="badge bg-secondary">{{ type_labels.get(move.move_type, move.move_type) }}</span></td>
+        {% if move.frame_data %}
+        {% set fd = move.frame_data %}
+        <td>{{ fd.startup_frames or '—' }}</td>
+        <td>{{ fd.active_frames or '—' }}</td>
+        <td>{{ fd.recovery_frames or '—' }}</td>
+        <td class="{% if fd.hit_advantage is not none %}{% if fd.hit_advantage > 0 %}frame-positive{% elif fd.hit_advantage < 0 %}frame-negative{% else %}frame-neutral{% endif %}{% endif %}">
+          {{ '+' ~ fd.hit_advantage if fd.hit_advantage is not none and fd.hit_advantage > 0 else fd.hit_advantage or '—' }}
+        </td>
+        <td class="{% if fd.block_advantage is not none %}{% if fd.block_advantage > 0 %}frame-positive{% elif fd.block_advantage < 0 %}frame-negative{% else %}frame-neutral{% endif %}{% endif %}">
+          {{ '+' ~ fd.block_advantage if fd.block_advantage is not none and fd.block_advantage > 0 else fd.block_advantage or '—' }}
+        </td>
+        <td>{{ fd.damage or '—' }}</td>
+        <td>{{ fd.stun or '—' }}</td>
+        <td><small>{{ fd.cancel_options or '—' }}</small></td>
+        {% else %}
+        <td colspan="8" class="text-muted text-center"><small>無幀數資料</small></td>
+        {% endif %}
+      </tr>
+      {% else %}
+      <tr><td colspan="11" class="text-center text-muted">無幀數資料</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('#moveTypeTabs .nav-link').forEach(tab => {
+  tab.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelectorAll('#moveTypeTabs .nav-link').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const type = tab.dataset.type;
+    document.querySelectorAll('.move-row').forEach(row => {
+      row.style.display = (type === 'all' || row.dataset.type === type) ? '' : 'none';
+    });
+  });
+});
+</script>
+{% endblock %}

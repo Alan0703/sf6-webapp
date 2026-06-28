@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}帳號管理 — 管理後台{% endblock %}
+{% block content %}
+<h1 class="h3 text-warning mb-4"><i class="bi bi-person-gear"></i> 帳號管理</h1>
+<table class="table table-dark table-striped table-bordered align-middle">
+  <thead><tr><th>uid</th><th>名稱</th><th>密碼</th><th>管理者</th><th>操作</th></tr></thead>
+  <tbody>
+    {% for a in accounts %}
+    <tr>
+      <td>{{ a.uid }}</td>
+      <td>{{ a.name }}</td>
+      <td><code>{{ a.pwd }}</code></td>
+      <td>{% if a.admin == 1 %}<span class="badge bg-warning text-dark">是</span>
+          {% else %}<span class="badge bg-secondary">否</span>{% endif %}</td>
+      <td>
+        <form method="post" action="{{ url_for('admin.toggle_admin', uid=a.uid) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline-warning btn-sm">切換管理權限</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-light btn-sm">返回後台</a>
+{% endblock %}

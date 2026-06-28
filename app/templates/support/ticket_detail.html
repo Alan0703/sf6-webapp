@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}票務 #{{ ticket.id }} — {{ ticket.subject }}{% endblock %}
+{% block content %}
+{% set status_labels = {'open': '開放', 'in_progress': '處理中', 'resolved': '已解決', 'closed': '已關閉'} %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('support.tickets') }}" class="text-warning">我的票務</a></li>
+    <li class="breadcrumb-item active">#{{ ticket.id }}</li>
+  </ol>
+</nav>
+
+<div class="card bg-dark border-secondary mb-4">
+  <div class="card-header border-secondary d-flex justify-content-between">
+    <span class="fw-bold">{{ ticket.subject }}</span>
+    <span class="ticket-status-{{ ticket.status }}">{{ status_labels.get(ticket.status, ticket.status) }}</span>
+  </div>
+  <div class="card-body">
+    <p class="text-muted">{{ ticket.body }}</p>
+    <small class="text-muted">提交時間：{{ ticket.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+  </div>
+</div>
+
+{% for reply in replies %}
+<div class="d-flex mb-3 {% if reply.is_admin_reply %}flex-row-reverse{% endif %}">
+  <div class="card bg-dark {% if reply.is_admin_reply %}border-warning{% else %}border-secondary{% endif %}" style="max-width:80%">
+    <div class="card-body py-2 px-3">
+      <div class="fw-bold small {% if reply.is_admin_reply %}text-warning{% else %}text-light{% endif %}">
+        {% if reply.is_admin_reply %}<i class="bi bi-shield-check"></i> 管理員{% else %}{{ reply.author.username }}{% endif %}
+      </div>
+      <p class="mb-1">{{ reply.body }}</p>
+      <small class="text-muted">{{ reply.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+{% if ticket.status != 'closed' %}
+<div class="card bg-dark border-secondary mt-4">
+  <div class="card-body">
+    <h6 class="text-muted mb-3">新增回覆</h6>
+    <form method="POST">
+      {{ form.hidden_tag() }}
+      {{ form.body(class='form-control bg-dark text-light border-secondary mb-3', rows=3, placeholder='輸入回覆內容...') }}
+      {% for e in form.body.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      {{ form.submit(class='btn btn-warning btn-sm') }}
+    </form>
+  </div>
+</div>
+{% else %}
+<div class="text-center text-muted mt-4"><small>此票務已關閉，無法回覆。</small></div>
+{% endif %}
+{% endblock %}

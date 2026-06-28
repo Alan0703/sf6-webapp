@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}管理後台 — SF6 資料庫{% endblock %}
+{% block content %}
+<h1 class="h3 text-warning mb-4"><i class="bi bi-speedometer2"></i> 管理後台</h1>
+
+<div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
+  <div class="col"><div class="card bg-black border-secondary text-light text-center">
+    <div class="card-body"><div class="display-6 text-warning">{{ stats.accounts }}</div>帳號</div></div></div>
+  <div class="col"><div class="card bg-black border-secondary text-light text-center">
+    <div class="card-body"><div class="display-6 text-warning">{{ stats.characters }}</div>角色</div></div></div>
+  <div class="col"><div class="card bg-black border-secondary text-light text-center">
+    <div class="card-body"><div class="display-6 text-warning">{{ stats.skills }}</div>招式</div></div></div>
+  <div class="col"><div class="card bg-black border-secondary text-light text-center">
+    <div class="card-body"><div class="display-6 text-warning">{{ stats.scores }}</div>收藏分數</div></div></div>
+  <div class="col"><div class="card bg-black border-secondary text-light text-center">
+    <div class="card-body"><div class="display-6 text-warning">{{ stats.forms }}</div>客服表單</div></div></div>
+</div>
+
+<div class="list-group">
+  <a class="list-group-item list-group-item-action bg-black text-light border-secondary"
+     href="{{ url_for('admin.accounts') }}"><i class="bi bi-person-gear"></i> 帳號管理</a>
+  <a class="list-group-item list-group-item-action bg-black text-light border-secondary"
+     href="{{ url_for('admin.characters') }}"><i class="bi bi-people"></i> 角色管理</a>
+  <a class="list-group-item list-group-item-action bg-black text-light border-secondary"
+     href="{{ url_for('admin.skills') }}"><i class="bi bi-lightning-charge"></i> 招式管理</a>
+  <a class="list-group-item list-group-item-action bg-black text-light border-secondary"
+     href="{{ url_for('admin.scores') }}"><i class="bi bi-trophy"></i> 收藏分數管理</a>
+  <a class="list-group-item list-group-item-action bg-black text-light border-secondary"
+     href="{{ url_for('admin.forms') }}"><i class="bi bi-inbox"></i> 客服表單</a>
+</div>
+{% endblock %}

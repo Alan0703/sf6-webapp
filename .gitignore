@@ -1,0 +1,32 @@
+# 環境變數（含密鑰，切勿上傳）
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.Python
+venv/
+.venv/
+env/
+
+# 測試 / 快取
+.pytest_cache/
+.coverage
+htmlcov/
+
+# SQLite 暫存檔（WAL 模式產生，不需版控）
+*.db-wal
+*.db-shm
+# 注意：data/sf6data.db 會一併上傳（含初始資料）
+
+# 其他舊資料庫
+data/sf6.db
+
+# 作業系統 / 編輯器
+.DS_Store
+.vscode/
+.idea/
+
+# Playwright 截圖暫存
+.playwright-mcp/

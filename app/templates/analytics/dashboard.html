@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% block title %}數據分析 — SF6 資料庫{% endblock %}
+{% block content %}
+<h1 class="h3 text-warning mb-4"><i class="bi bi-bar-chart-fill"></i> 數據分析</h1>
+
+{# ── 總覽卡片 ── #}
+<div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
+  <div class="col"><div class="card bg-black border-secondary text-light text-center">
+    <div class="card-body"><div class="h2 text-warning mb-0">{{ summary.accounts }}</div><small>使用者</small></div></div></div>
+  <div class="col"><div class="card bg-black border-secondary text-light text-center">
+    <div class="card-body"><div class="h2 text-warning mb-0">{{ summary.collections }}</div><small>收藏總數</small></div></div></div>
+  <div class="col"><div class="card bg-black border-secondary text-light text-center">
+    <div class="card-body"><div class="h2 text-warning mb-0">{{ summary.avg_score }}</div><small>平均分數</small></div></div></div>
+  <div class="col"><div class="card bg-black border-secondary text-light text-center">
+    <div class="card-body"><div class="h2 text-warning mb-0">{{ summary.max_score }}</div><small>最高分數</small></div></div></div>
+</div>
+
+<div class="row g-4">
+  {# ── 角色熱門度 ── #}
+  <div class="col-lg-6">
+    <div class="card bg-black border-secondary text-light h-100">
+      <div class="card-body">
+        <h2 class="h5 mb-3">角色熱門度（收藏次數）</h2>
+        <canvas id="chartPopularity"></canvas>
+      </div>
+    </div>
+  </div>
+
+  {# ── 招式類型分布 ── #}
+  <div class="col-lg-6">
+    <div class="card bg-black border-secondary text-light h-100">
+      <div class="card-body">
+        <h2 class="h5 mb-3">招式類型分布（A / B / C）</h2>
+        <canvas id="chartTypes"></canvas>
+      </div>
+    </div>
+  </div>
+
+  {# ── 各角色戰力 ── #}
+  <div class="col-lg-6">
+    <div class="card bg-black border-secondary text-light h-100">
+      <div class="card-body">
+        <h2 class="h5 mb-3">各角色總攻擊力</h2>
+        <canvas id="chartPower"></canvas>
+      </div>
+    </div>
+  </div>
+
+  {# ── 分數分布 ── #}
+  <div class="col-lg-6">
+    <div class="card bg-black border-secondary text-light h-100">
+      <div class="card-body">
+        <h2 class="h5 mb-3">收藏分數分布</h2>
+        <canvas id="chartScores"></canvas>
+      </div>
+    </div>
+  </div>
+
+  {# ── 玩家排行榜 ── #}
+  <div class="col-lg-6">
+    <div class="card bg-black border-secondary text-light h-100">
+      <div class="card-body">
+        <h2 class="h5 mb-3"><i class="bi bi-trophy"></i> 玩家排行榜（依總分）</h2>
+        <table class="table table-dark table-sm table-striped mb-0">
+          <thead><tr><th>#</th><th>玩家</th><th>總分</th><th>平均</th><th>收藏數</th></tr></thead>
+          <tbody>
+            {% for p in leaderboard %}
+            <tr><td>{{ loop.index }}</td><td>{{ p.name }}</td>
+                <td>{{ p.total }}</td><td>{{ p.avg }}</td><td>{{ p.count }}</td></tr>
+            {% else %}<tr><td colspan="5" class="text-muted">尚無資料</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  {# ── 最強招式 + 客服統計 ── #}
+  <div class="col-lg-6">
+    <div class="card bg-black border-secondary text-light mb-4">
+      <div class="card-body">
+        <h2 class="h5 mb-3"><i class="bi bi-lightning-charge"></i> 最強招式排行</h2>
+        <table class="table table-dark table-sm table-striped mb-0">
+          <thead><tr><th>#</th><th>招式</th><th>角色</th><th>攻擊力</th><th>類型</th></tr></thead>
+          <tbody>
+            {% for s in top_skills %}
+            <tr><td>{{ loop.index }}</td><td>{{ s.name }}</td><td>{{ s.char_name }}</td>
+                <td>{{ s.atk }}</td><td>{{ s.type }}</td></tr>
+            {% else %}<tr><td colspan="5" class="text-muted">尚無資料</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card bg-black border-secondary text-light">
+      <div class="card-body">
+        <h2 class="h5 mb-3"><i class="bi bi-inbox"></i> 客服統計</h2>
+        <p class="mb-1">客服表單總數：<span class="text-warning">{{ support.total }}</span></p>
+        <p class="mb-0">提出過表單的使用者數：<span class="text-warning">{{ support.distinct_users }}</span></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ── 資料注入給 JS ── #}
+<script id="data-popularity" type="application/json">{{ popularity | tojson }}</script>
+<script id="data-types" type="application/json">{{ type_dist | tojson }}</script>
+<script id="data-power" type="application/json">{{ power | tojson }}</script>
+<script id="data-scores" type="application/json">{{ score_dist | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const j = id => JSON.parse(document.getElementById(id).textContent);
+Chart.defaults.color = '#ccc';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.1)';
+const palette = ['#ffc107','#0dcaf0','#198754','#6f42c1','#dc3545','#fd7e14','#20c997','#d63384'];
+
+const pop = j('data-popularity');
+new Chart(document.getElementById('chartPopularity'), {
+  type: 'bar',
+  data: { labels: pop.map(x=>x.name),
+    datasets: [{ label:'收藏次數', data: pop.map(x=>x.count), backgroundColor:'#ffc107' }] },
+  options: { plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true,ticks:{precision:0}}} }
+});
+
+const types = j('data-types');
+new Chart(document.getElementById('chartTypes'), {
+  type: 'doughnut',
+  data: { labels: Object.keys(types),
+    datasets: [{ data: Object.values(types), backgroundColor: palette }] }
+});
+
+const power = j('data-power');
+new Chart(document.getElementById('chartPower'), {
+  type: 'bar',
+  data: { labels: power.map(x=>x.name),
+    datasets: [{ label:'總攻擊力', data: power.map(x=>x.total_atk), backgroundColor:'#0dcaf0' }] },
+  options: { indexAxis:'y', plugins:{legend:{display:false}}, scales:{x:{beginAtZero:true}} }
+});
+
+const sc = j('data-scores');
+new Chart(document.getElementById('chartScores'), {
+  type: 'bar',
+  data: { labels: sc.labels,
+    datasets: [{ label:'人數', data: sc.counts, backgroundColor:'#198754' }] },
+  options: { plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true,ticks:{precision:0}}} }
+});
+</script>
+{% endblock %}

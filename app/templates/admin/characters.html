@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}角色管理 — 管理後台{% endblock %}
+{% block content %}
+<h1 class="h3 text-warning mb-4"><i class="bi bi-people"></i> 角色管理</h1>
+
+<div class="card bg-black border-secondary text-light mb-4">
+  <div class="card-body">
+    <h2 class="h5 mb-3">新增角色</h2>
+    <form method="post" class="row g-2 align-items-end">
+      {{ form.hidden_tag() }}
+      <div class="col-md-2">{{ form.cid.label(class="form-label") }}{{ form.cid(class="form-control") }}</div>
+      <div class="col-md-3">{{ form.name.label(class="form-label") }}{{ form.name(class="form-control") }}</div>
+      <div class="col-md-4">{{ form.icon.label(class="form-label") }}{{ form.icon(class="form-control") }}</div>
+      <div class="col-md-2">{{ form.submit(class="btn btn-warning w-100") }}</div>
+    </form>
+    {% for field in form %}{% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}{% endfor %}
+  </div>
+</div>
+
+<table class="table table-dark table-striped table-bordered align-middle">
+  <thead><tr><th>cid</th><th>名稱</th><th>頭像</th><th>操作</th></tr></thead>
+  <tbody>
+    {% for c in characters %}
+    <tr>
+      <td>{{ c.cid }}</td>
+      <td>{{ c.name }}</td>
+      <td class="text-muted small">{{ c.icon }}</td>
+      <td class="d-flex gap-2">
+        <a href="{{ url_for('admin.edit_character', cid=c.cid) }}" class="btn btn-outline-warning btn-sm">編輯</a>
+        <form method="post" action="{{ url_for('admin.delete_character', cid=c.cid) }}"
+              onsubmit="return confirm('刪除角色會一併刪除其招式與收藏紀錄，確定？')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline-danger btn-sm">刪除</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-light btn-sm">返回後台</a>
+{% endblock %}
